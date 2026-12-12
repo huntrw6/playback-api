@@ -5,7 +5,7 @@
 <div id="tag-state"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="tag-state-svg"><img src="art/tag-state.svg" alt="Operation State. Read the state of Playback, its events, and its setlist." width="92%" height="82" align="top"></a></div>
 
 <details id="op-getstate">
-<summary><a name="op-getstate-row-svg"><img src="art/op-getstate-row.svg" alt="GET /state. Returns the current state of Playback." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-getstate-row-svg"><img src="art/op-getstate-row.svg" alt="GET /state. Returns the state." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-getstate-body-svg"><img src="art/op-getstate-body.svg" alt="Returns the current state as one JSON object. The state includes the song, the position, and whether Playback plays.
  Responses: 200, default" width="92%" height="2685" align="top"></a></div>
@@ -136,7 +136,7 @@ curl -X GET 'http://127.0.0.1:8787/setlist'
 </details>
 
 <details id="op-streamevents">
-<summary><a name="op-streamevents-row-svg"><img src="art/op-streamevents-row.svg" alt="GET /stream. Streams the events of Playback." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-streamevents-row-svg"><img src="art/op-streamevents-row.svg" alt="GET /stream. Streams the events." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-streamevents-body-svg"><img src="art/op-streamevents-body.svg" alt="Opens a Server-Sent Events stream and keeps it open. The first message has the event name state and the current state as its data. Each later message has one event. The event name is the type of the event, and the data is the event as JSON. If the stream is quiet, the service sends the comment : kee" width="92%" height="657" align="top"></a></div>
 
@@ -166,7 +166,7 @@ data: {"type": "song.started", "ts": 1767225600.0, "seq": 121}
 
 </details>
 
-<div id="tag-transport"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="tag-transport-svg"><img src="art/tag-transport.svg" alt="Operation Transport. Play, pause, seek, and set the pad and the fade. Needs --allow-control." width="92%" height="82" align="top"></a></div>
+<div id="tag-transport"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="tag-transport-svg"><img src="art/tag-transport.svg" alt="Operation Transport. Control the transport. Needs --allow-control." width="92%" height="82" align="top"></a></div>
 
 <details id="op-playtransport">
 <summary><a name="op-playtransport-row-svg"><img src="art/op-playtransport-row.svg" alt="POST /command/play. Starts playback." width="92%" height="38" align="middle"></a></summary>
@@ -205,7 +205,7 @@ curl -X POST 'http://127.0.0.1:8787/command/play' \
 </details>
 
 <details id="op-pausetransport">
-<summary><a name="op-pausetransport-row-svg"><img src="art/op-pausetransport-row.svg" alt="POST /command/pause. Pauses playback." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-pausetransport-row-svg"><img src="art/op-pausetransport-row.svg" alt="POST /command/pause. Pauses." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-pausetransport-body-svg"><img src="art/op-pausetransport-body.svg" alt="Sends the pause command to Playback. The result is null. If the service runs without --allow-control, it returns 403.
  Responses: 200, 400, 403, 409, default" width="92%" height="1139" align="top"></a></div>
@@ -277,7 +277,7 @@ curl -X POST 'http://127.0.0.1:8787/command/return-to-start' \
 </details>
 
 <details id="op-seekposition">
-<summary><a name="op-seekposition-row-svg"><img src="art/op-seekposition-row.svg" alt="POST /command/seek. Moves to a time in the song." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-seekposition-row-svg"><img src="art/op-seekposition-row.svg" alt="POST /command/seek. Moves to a time." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-seekposition-body-svg"><img src="art/op-seekposition-body.svg" alt="Moves the playhead to the time in the body. The result is null. If the service runs without --allow-control, it returns 403. If the body has no seconds, the service returns 400.
  Responses: 200, 400, 403, 409, default" width="92%" height="1263" align="top"></a></div>
@@ -315,7 +315,7 @@ curl -X POST 'http://127.0.0.1:8787/command/seek' \
 </details>
 
 <details id="op-setpad">
-<summary><a name="op-setpad-row-svg"><img src="art/op-setpad-row.svg" alt="POST /command/pad. Turns the pad on or off." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-setpad-row-svg"><img src="art/op-setpad-row.svg" alt="POST /command/pad. Sets the pad." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-setpad-body-svg"><img src="art/op-setpad-body.svg" alt="Turns the pad of Playback on or off. The result is null. If the service runs without --allow-control, it returns 403. If the body has no on, the service returns 400.
  Responses: 200, 400, 403, 409, default" width="92%" height="1296" align="top"></a></div>
@@ -353,7 +353,7 @@ curl -X POST 'http://127.0.0.1:8787/command/pad' \
 </details>
 
 <details id="op-setfade">
-<summary><a name="op-setfade-row-svg"><img src="art/op-setfade-row.svg" alt="POST /command/fade. Fades the tracks out or in." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-setfade-row-svg"><img src="art/op-setfade-row.svg" alt="POST /command/fade. Fades the tracks." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-setfade-body-svg"><img src="art/op-setfade-body.svg" alt="Fades the tracks out or back in. The result is null. If the service runs without --allow-control, it returns 403. If the body has no out, the service returns 400.
  Responses: 200, 400, 403, 409, default" width="92%" height="1296" align="top"></a></div>
@@ -390,7 +390,7 @@ curl -X POST 'http://127.0.0.1:8787/command/fade' \
 
 </details>
 
-<div id="tag-songs-and-sections"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="tag-songs-and-sections-svg"><img src="art/tag-songs-and-sections.svg" alt="Operation Songs and sections. Select songs and jump to sections. Needs --allow-control." width="92%" height="82" align="top"></a></div>
+<div id="tag-songs-and-sections"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="tag-songs-and-sections-svg"><img src="art/tag-songs-and-sections.svg" alt="Operation Songs and sections. Select songs and sections. Needs --allow-control." width="92%" height="82" align="top"></a></div>
 
 <details id="op-selectsong">
 <summary><a name="op-selectsong-row-svg"><img src="art/op-selectsong-row.svg" alt="POST /command/select-song. Selects a song." width="92%" height="38" align="middle"></a></summary>
@@ -503,7 +503,7 @@ curl -X POST 'http://127.0.0.1:8787/command/previous-song' \
 </details>
 
 <details id="op-jumptosection">
-<summary><a name="op-jumptosection-row-svg"><img src="art/op-jumptosection-row.svg" alt="POST /command/section. Jumps to a section." width="92%" height="38" align="middle"></a></summary>
+<summary><a name="op-jumptosection-row-svg"><img src="art/op-jumptosection-row.svg" alt="POST /command/section. Jumps." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-jumptosection-body-svg"><img src="art/op-jumptosection-body.svg" alt="Moves the playhead to the start of the section in the body. A section number counts inside one song. The result is null. If the service runs without --allow-control, it returns 403. If the body has no section, the service returns 400.
  Responses: 200, 400, 403, 409, default" width="92%" height="1415" align="top"></a></div>

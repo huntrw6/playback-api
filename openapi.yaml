@@ -12,8 +12,8 @@ info:
 
     By default, the service is read only. The commands in the Transport, Songs and sections, Loops, and Lengths groups work only when you start it with `--allow-control`. Without this option, each of them returns `403`.
   license:
-    name: GNU GPL v3.0 or later
-    identifier: GPL-3.0-or-later
+    name: GNU GPL v3.0
+    identifier: GPL-3.0-only
 servers:
   - url: http://{host}:{port}
     description: The service that `playback-api serve` starts on your computer.
@@ -28,9 +28,9 @@ tags:
   - name: State
     description: Read the state of Playback, its events, and its setlist.
   - name: Transport
-    description: Play, pause, seek, and set the pad and the fade. Needs `--allow-control`.
+    description: Control the transport. Needs `--allow-control`.
   - name: Songs and sections
-    description: Select songs and jump to sections. Needs `--allow-control`.
+    description: Select songs and sections. Needs `--allow-control`.
   - name: Loops
     description: Turn the loops on or off. Needs `--allow-control`.
   - name: Lengths
@@ -40,7 +40,7 @@ paths:
     get:
       operationId: getState
       tags: [State]
-      summary: Returns the current state of Playback.
+      summary: Returns the state.
       description: |
         Returns the current state as one JSON object. The state includes the song, the position, and whether Playback plays.
       responses:
@@ -99,7 +99,7 @@ paths:
     get:
       operationId: streamEvents
       tags: [State]
-      summary: Streams the events of Playback.
+      summary: Streams the events.
       description: |
         Opens a Server-Sent Events stream and keeps it open. The first message has the event name `state` and the current state as its data. Each later message has one event. The event name is the `type` of the event, and the data is the event as JSON. If the stream is quiet, the service sends the comment `: keepalive` every 15 seconds.
       responses:
@@ -152,7 +152,7 @@ paths:
     post:
       operationId: pauseTransport
       tags: [Transport]
-      summary: Pauses playback.
+      summary: Pauses.
       description: |
         Sends the pause command to Playback. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
       requestBody:
@@ -210,7 +210,7 @@ paths:
     post:
       operationId: seekPosition
       tags: [Transport]
-      summary: Moves to a time in the song.
+      summary: Moves to a time.
       description: |
         Moves the playhead to the time in the body. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `seconds`, the service returns `400`.
       requestBody:
@@ -244,7 +244,7 @@ paths:
     post:
       operationId: setPad
       tags: [Transport]
-      summary: Turns the pad on or off.
+      summary: Sets the pad.
       description: |
         Turns the pad of Playback on or off. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `on`, the service returns `400`.
       requestBody:
@@ -278,7 +278,7 @@ paths:
     post:
       operationId: setFade
       tags: [Transport]
-      summary: Fades the tracks out or in.
+      summary: Fades the tracks.
       description: |
         Fades the tracks out or back in. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `out`, the service returns `400`.
       requestBody:
@@ -404,7 +404,7 @@ paths:
     post:
       operationId: jumpToSection
       tags: [Songs and sections]
-      summary: Jumps to a section.
+      summary: Jumps.
       description: |
         Moves the playhead to the start of the section in the body. A section number counts inside one song. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `section`, the service returns `400`.
       requestBody:

@@ -12,7 +12,7 @@ The service has no password and no token. Anyone who can reach the port can read
 
 By default, the service is read only. The commands in the Transport, Songs and sections, Loops, and Lengths groups work only when you start it with `--allow-control`. Without this option, each of them returns `403`.
 
-License: [GNU GPL v3.0 or later](https://spdx.org/licenses/GPL-3.0-or-later.html)
+License: [GNU GPL v3.0](https://spdx.org/licenses/GPL-3.0-only.html)
 
 > [!TIP]
 > The full reference page has filters, tables, and the dark theme: [`index.html`](index.html).
@@ -53,7 +53,7 @@ This API has no authentication. Send each request without credentials.
 Read the state of Playback, its events, and its setlist.
 
 <details>
-<summary><img src="badges/get.svg" alt="GET" height="22" align="absmiddle"> <code>/state</code> &nbsp;Returns the current state of Playback.</summary>
+<summary><img src="badges/get.svg" alt="GET" height="22" align="absmiddle"> <code>/state</code> &nbsp;Returns the state.</summary>
 
 Returns the current state as one JSON object. The state includes the song, the position, and whether Playback plays.
 
@@ -249,7 +249,7 @@ curl -X GET 'http://127.0.0.1:8787/setlist'
 </details>
 
 <details>
-<summary><img src="badges/get.svg" alt="GET" height="22" align="absmiddle"> <code>/stream</code> &nbsp;Streams the events of Playback.</summary>
+<summary><img src="badges/get.svg" alt="GET" height="22" align="absmiddle"> <code>/stream</code> &nbsp;Streams the events.</summary>
 
 Opens a Server-Sent Events stream and keeps it open. The first message has the event name `state` and the current state as its data. Each later message has one event. The event name is the `type` of the event, and the data is the event as JSON. If the stream is quiet, the service sends the comment `: keepalive` every 15 seconds.
 
@@ -286,7 +286,7 @@ curl -X GET 'http://127.0.0.1:8787/stream'
 
 ## Operation Transport
 
-Play, pause, seek, and set the pad and the fade. Needs `--allow-control`.
+Control the transport. Needs `--allow-control`.
 
 <details>
 <summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/play</code> &nbsp;Starts playback.</summary>
@@ -341,7 +341,7 @@ curl -X POST 'http://127.0.0.1:8787/command/play' \
 </details>
 
 <details>
-<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/pause</code> &nbsp;Pauses playback.</summary>
+<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/pause</code> &nbsp;Pauses.</summary>
 
 Sends the pause command to Playback. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
 
@@ -445,7 +445,7 @@ curl -X POST 'http://127.0.0.1:8787/command/return-to-start' \
 </details>
 
 <details>
-<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/seek</code> &nbsp;Moves to a time in the song.</summary>
+<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/seek</code> &nbsp;Moves to a time.</summary>
 
 Moves the playhead to the time in the body. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `seconds`, the service returns `400`.
 
@@ -500,7 +500,7 @@ curl -X POST 'http://127.0.0.1:8787/command/seek' \
 </details>
 
 <details>
-<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/pad</code> &nbsp;Turns the pad on or off.</summary>
+<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/pad</code> &nbsp;Sets the pad.</summary>
 
 Turns the pad of Playback on or off. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `on`, the service returns `400`.
 
@@ -555,7 +555,7 @@ curl -X POST 'http://127.0.0.1:8787/command/pad' \
 </details>
 
 <details>
-<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/fade</code> &nbsp;Fades the tracks out or in.</summary>
+<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/fade</code> &nbsp;Fades the tracks.</summary>
 
 Fades the tracks out or back in. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `out`, the service returns `400`.
 
@@ -611,7 +611,7 @@ curl -X POST 'http://127.0.0.1:8787/command/fade' \
 
 ## Operation Songs and sections
 
-Select songs and jump to sections. Needs `--allow-control`.
+Select songs and sections. Needs `--allow-control`.
 
 <details>
 <summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/select-song</code> &nbsp;Selects a song.</summary>
@@ -773,7 +773,7 @@ curl -X POST 'http://127.0.0.1:8787/command/previous-song' \
 </details>
 
 <details>
-<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/section</code> &nbsp;Jumps to a section.</summary>
+<summary><img src="badges/post.svg" alt="POST" height="22" align="absmiddle"> <code>/command/section</code> &nbsp;Jumps.</summary>
 
 Moves the playhead to the start of the section in the body. A section number counts inside one song. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `section`, the service returns `400`.
 
