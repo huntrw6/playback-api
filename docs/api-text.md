@@ -12,7 +12,7 @@ The service has no password and no token. Anyone who can reach the port can read
 
 By default, the service is read only. The commands in the Transport, Songs and sections, Loops, and Lengths groups work only when you start it with `--allow-control`. Without this option, each of them returns `403`.
 
-License: [GNU GPL v3.0](https://spdx.org/licenses/GPL-3.0-only.html)
+License: [GNU GPL v3.0 or later](https://spdx.org/licenses/GPL-3.0-or-later.html)
 
 > [!TIP]
 > The full reference page has filters, tables, and the dark theme: [`index.html`](index.html).

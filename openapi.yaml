@@ -12,8 +12,8 @@ info:
 
     By default, the service is read only. The commands in the Transport, Songs and sections, Loops, and Lengths groups work only when you start it with `--allow-control`. Without this option, each of them returns `403`.
   license:
-    name: GNU GPL v3.0
-    identifier: GPL-3.0-only
+    name: GNU GPL v3.0 or later
+    identifier: GPL-3.0-or-later
 servers:
   - url: http://{host}:{port}
     description: The service that `playback-api serve` starts on your computer.
