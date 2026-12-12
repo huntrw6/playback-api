@@ -1,8 +1,8 @@
-# Playback API
+# MultiTracks Playback API
 
 <img src="badges/version.svg" alt="version 2.2.0" height="20">
 
-**Read the live state of Playback and control it over HTTP on the local network.**
+**Read song/transport state and control it on device or over the local network.**
 
 Unofficial. Not made by or connected to MultiTracks.
 
@@ -19,7 +19,7 @@ License: [GNU GPL v3.0](https://spdx.org/licenses/GPL-3.0-only.html)
 
 ## Contents
 
-- [Authenticated Connection](#authenticated-connection)
+- [Connection](#connection)
 - [Operation State](#operation-state) (4)
 - [Operation Transport](#operation-transport) (6)
 - [Operation Songs and sections](#operation-songs-and-sections) (4)
@@ -27,7 +27,7 @@ License: [GNU GPL v3.0](https://spdx.org/licenses/GPL-3.0-only.html)
 - [Operation Lengths](#operation-lengths) (3)
 - [Errors](#errors)
 
-## Authenticated Connection
+## Connection
 
 ### Base URL
 
@@ -43,6 +43,10 @@ The address is `http://{host}:{port}`. Change these values to match your setup.
 |---|---|---|
 | `host` | `127.0.0.1` | The address that the service listens on. The `--bind` option sets it. |
 | `port` | `8787` | The port that the service listens on. The `--http-port` option sets it. |
+
+### Authentication
+
+This API has no authentication. Send each request without credentials.
 
 ## Operation State
 

@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Playback API
+  title: MultiTracks Playback API
   version: "2.2.0"
-  summary: Read the live state of Playback and control it over HTTP on the local network.
+  summary: Read song/transport state and control it on device or over the local network.
   description: |
     Unofficial. Not made by or connected to MultiTracks.
 

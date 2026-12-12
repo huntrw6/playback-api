@@ -1,6 +1,6 @@
-<div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="header-svg"><img src="art/header.svg" alt="Playback API 2.2.0" width="92%" height="395" align="top"></a></div>
+<div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="header-svg"><img src="art/header.svg" alt="MultiTracks Playback API 2.2.0" width="92%" height="407" align="top"></a></div>
 
-<div id="authenticated-connection"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="section-authenticated-connection-svg"><img src="art/section-authenticated-connection.svg" alt="Authenticated Connection" width="92%" height="477" align="top"></a></div>
+<div id="connection"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="section-connection-svg"><img src="art/section-connection.svg" alt="Connection" width="92%" height="476" align="top"></a></div>
 
 <div id="tag-state"><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="tag-state-svg"><img src="art/tag-state.svg" alt="Operation State. Read the state of Playback, its events, and its setlist." width="92%" height="82" align="top"></a></div>
 
@@ -318,7 +318,7 @@ curl -X POST 'http://127.0.0.1:8787/command/seek' \
 <summary><a name="op-setpad-row-svg"><img src="art/op-setpad-row.svg" alt="POST /command/pad. Turns the pad on or off." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-setpad-body-svg"><img src="art/op-setpad-body.svg" alt="Turns the pad of Playback on or off. The result is null. If the service runs without --allow-control, it returns 403. If the body has no on, the service returns 400.
- Responses: 200, 400, 403, 409, default" width="92%" height="1297" align="top"></a></div>
+ Responses: 200, 400, 403, 409, default" width="92%" height="1296" align="top"></a></div>
 
 <details>
 <summary><a name="btn-copy-svg"><img src="art/btn-copy.svg" alt="Copy as text" width="145" align="middle"></a></summary>
@@ -356,7 +356,7 @@ curl -X POST 'http://127.0.0.1:8787/command/pad' \
 <summary><a name="op-setfade-row-svg"><img src="art/op-setfade-row.svg" alt="POST /command/fade. Fades the tracks out or in." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-setfade-body-svg"><img src="art/op-setfade-body.svg" alt="Fades the tracks out or back in. The result is null. If the service runs without --allow-control, it returns 403. If the body has no out, the service returns 400.
- Responses: 200, 400, 403, 409, default" width="92%" height="1297" align="top"></a></div>
+ Responses: 200, 400, 403, 409, default" width="92%" height="1296" align="top"></a></div>
 
 <details>
 <summary><a name="btn-copy-svg"><img src="art/btn-copy.svg" alt="Copy as text" width="145" align="middle"></a></summary>
@@ -585,7 +585,7 @@ curl -X POST 'http://127.0.0.1:8787/command/loop-once' \
 <summary><a name="op-loopinfinite-row-svg"><img src="art/op-loopinfinite-row.svg" alt="POST /command/loop-infinite. Repeats the playing section until you stop it." width="92%" height="38" align="middle"></a></summary>
 
 <div><a name="spacer-svg"><img src="art/spacer.svg" alt="" width="17" height="1" align="top"></a><a name="op-loopinfinite-body-svg"><img src="art/op-loopinfinite-body.svg" alt="Turns the infinite loop on or off. The result is null. If the service runs without --allow-control, it returns 403. If the body has no active, the service returns 400.
- Responses: 200, 400, 403, 409, default" width="92%" height="1297" align="top"></a></div>
+ Responses: 200, 400, 403, 409, default" width="92%" height="1296" align="top"></a></div>
 
 <details>
 <summary><a name="btn-copy-svg"><img src="art/btn-copy.svg" alt="Copy as text" width="145" align="middle"></a></summary>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playback API</title>
+<title>MultiTracks Playback API</title>
 <style>
 /* API docs template.
    Colors, fonts, and sizes are copied from openapi.propresenter.com (Swagger UI 3).
@@ -146,8 +146,8 @@ details.model .op-body { padding-top: 4px; }
 <body>
 <header class="hero">
   <div class="wrap">
-    <h1>Playback API <span class="pill pill-version">2.2.0</span><a class="pill pill-license" href="https://spdx.org/licenses/GPL-3.0-only.html" title="GNU GPL v3.0">GPL-3.0</a></h1>
-    <p class="lede">Read the live state of Playback and control it over HTTP on the local network.</p>
+    <h1>MultiTracks Playback API <span class="pill pill-version">2.2.0</span><a class="pill pill-license" href="https://spdx.org/licenses/GPL-3.0-only.html" title="GNU GPL v3.0">GPL-3.0</a></h1>
+    <p class="lede">Read song/transport state and control it on device or over the local network.</p>
     <div class="intro"><p>Unofficial. Not made by or connected to MultiTracks.</p>
 <p>This page describes the small web service that the <code>playback-api serve</code> command starts. It reads the state of MultiTracks Playback and sends commands to it. Playback can change its protocol and break this service.</p>
 <p>The service has no password and no token. Anyone who can reach the port can read the state. Use it only on a network that you trust.</p>
@@ -158,7 +158,7 @@ details.model .op-body { padding-top: 4px; }
 <main class="wrap">
   <nav class="toc" aria-label="Contents">
     <h2>Contents</h2>
-    <ol><li><a href="#authenticated-connection">Authenticated Connection</a></li><li><a href="#tag-state">Operation State</a></li><li><a href="#tag-transport">Operation Transport</a></li><li><a href="#tag-songs-and-sections">Operation Songs and sections</a></li><li><a href="#tag-loops">Operation Loops</a></li><li><a href="#tag-lengths">Operation Lengths</a></li><li><a href="#errors">Errors</a></li></ol>
+    <ol><li><a href="#connection">Connection</a></li><li><a href="#tag-state">Operation State</a></li><li><a href="#tag-transport">Operation Transport</a></li><li><a href="#tag-songs-and-sections">Operation Songs and sections</a></li><li><a href="#tag-loops">Operation Loops</a></li><li><a href="#tag-lengths">Operation Lengths</a></li><li><a href="#errors">Errors</a></li></ol>
   </nav>
   <div class="filter-bar">
     <input id="filter" type="search" placeholder="Filter operations by path, method, or summary" aria-label="Filter operations">
@@ -166,11 +166,13 @@ details.model .op-body { padding-top: 4px; }
     <button type="button" id="collapse-all">Collapse all</button>
   </div>
   
-  <section id="authenticated-connection"><h2>Authenticated Connection</h2>
+  <section id="connection"><h2>Connection</h2>
 <h3>Base URL</h3>
 <p>Add the path of each operation to this address.</p>
 <pre class="example"><code>http://127.0.0.1:8787</code></pre>
 <p>The address is <code>http://{host}:{port}</code>. Change these values to match your setup.</p><table class="fields"><thead><tr><th>Name</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>host</code></td><td><code>127.0.0.1</code></td><td>The address that the service listens on. The <code>--bind</code> option sets it.</td></tr><tr><td><code>port</code></td><td><code>8787</code></td><td>The port that the service listens on. The <code>--http-port</code> option sets it.</td></tr></tbody></table>
+<h3>Authentication</h3>
+<p>This API has no authentication. Send each request without credentials.</p>
 </section>
   <section id="operations">
 <div class="tag" id="tag-state"><div class="tag-head"><h2>Operation State</h2><span class="tag-desc">Read the state of Playback, its events, and its setlist.</span><span class="count">4</span></div><details class="op m-get" id="op-getstate"><summary><span class="method">GET</span><span class="path">/state</span><span class="sum">Returns the current state of Playback.</span></summary><div class="op-body"><div class="desc"><p>Returns the current state as one JSON object. The state includes the song, the position, and whether Playback plays.</p></div><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>The current state.</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; State</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>connected</code></td><td>boolean</td><td>The value <code>true</code> means the service has a connection to Playback.</td></tr><tr><td><code>lastError</code></td><td>string or null</td><td>The last connection error, or <code>null</code>.</td></tr><tr><td><code>songId</code></td><td>integer or null</td><td>The real ID of the song that Playback has selected.</td></tr><tr><td><code>songNumber</code></td><td>integer or null</td><td>The place of the song in the setlist, from 1.</td></tr><tr><td><code>songName</code></td><td>string or null</td><td>The name of the song, if a data file gives it.</td></tr><tr><td><code>songCount</code></td><td>integer or null</td><td>The number of songs in the setlist, if the service knows it.</td></tr><tr><td><code>position</code></td><td>number or null</td><td>The position in the song, in seconds.</td></tr><tr><td><code>playing</code></td><td>boolean or null</td><td>The value <code>true</code> means Playback plays.</td></tr><tr><td><code>pad</code></td><td>boolean or null</td><td>The state of the pad.</td></tr><tr><td><code>duration</code></td><td>number or null</td><td>The length of the song, in seconds, if the service knows it.</td></tr><tr><td><code>durationSource</code></td><td>string or null</td><td>The source of the length. The values are <code>file</code>, <code>measured-quick</code>, and <code>measured-precise</code>.</td></tr><tr><td><code>remaining</code></td><td>number or null</td><td>The time left in the song, in seconds.</td></tr><tr><td><code>sectionId</code></td><td>integer or null</td><td>The real ID of the section that plays.</td></tr><tr><td><code>sectionNumber</code></td><td>integer or null</td><td>The place of the section in the song, from 1.</td></tr><tr><td><code>fadedOut</code></td><td>boolean or null</td><td>The value <code>true</code> means the tracks are out. The value <code>null</code> means unknown.</td></tr><tr><td><code>setlistVersion</code></td><td>integer or null</td><td>The version number of the setlist.</td></tr><tr><td><code>setlist</code></td><td>array of integer</td><td>The song IDs in setlist order. The list is empty until the service learns the order.</td></tr><tr><td><code>setlistState</code></td><td>string or null</td><td>The state of the setlist. The values are <code>ready</code>, <code>downloading</code>, <code>unsaved</code>, and <code>midi-cues-unsaved</code>.</td></tr><tr><td><code>infiniteLoop</code></td><td>boolean or null</td><td>The state of the infinite loop. The value <code>null</code> means unknown.</td></tr><tr><td><code>fastTransport</code></td><td>boolean</td><td>The value <code>true</code> means the service runs with <code>--fast</code>.</td></tr><tr><td><code>singleLoop</code></td><td>boolean or null</td><td>The state of the single loop. The value <code>null</code> means unknown.</td></tr><tr><td><code>midiMuted</code></td><td>boolean or null</td><td>The state of the MUTE MIDI toggle. The value <code>null</code> means unknown.</td></tr><tr><td><code>setlistId</code></td><td>integer or null</td><td>The ID of the setlist, if the service saw it load.</td></tr><tr><td><code>setlistName</code></td><td>string or null</td><td>The name of the setlist, if the service saw it load.</td></tr><tr><td><code>muted</code></td><td>array of string</td><td>The mixer channels that have the mute on.</td></tr><tr><td><code>soloed</code></td><td>array of string</td><td>The mixer channels that have the solo on.</td></tr><tr><td><code>heartbeatAge</code></td><td>number or null</td><td>The seconds since the last message from Playback.</td></tr></tbody></table><pre class="example"><code>{
