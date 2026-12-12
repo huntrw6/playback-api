@@ -1,0 +1,884 @@
+openapi: 3.1.0
+info:
+  title: MultiTracks Playback API
+  version: "2.2.0"
+  summary: Read song/transport state and control it on device or over the local network.
+  description: |
+    Unofficial. Not made by or connected to MultiTracks.
+
+    This page describes the small web service that the `playback-api serve` command starts. It reads the state of MultiTracks Playback and sends commands to it. Playback can change its protocol and break this service.
+
+    The service has no password and no token. Anyone who can reach the port can read the state. Use it only on a network that you trust.
+
+    By default, the service is read only. The commands in the Transport, Songs and sections, Loops, and Lengths groups work only when you start it with `--allow-control`. Without this option, each of them returns `403`.
+  license:
+    name: GNU GPL v3.0 or later
+    identifier: GPL-3.0-or-later
+servers:
+  - url: http://{host}:{port}
+    description: The service that `playback-api serve` starts on your computer.
+    variables:
+      host:
+        default: 127.0.0.1
+        description: The address that the service listens on. The `--bind` option sets it.
+      port:
+        default: "8787"
+        description: The port that the service listens on. The `--http-port` option sets it.
+tags:
+  - name: State
+    description: Read the state of Playback, its events, and its setlist.
+  - name: Transport
+    description: Play, pause, seek, and set the pad and the fade. Needs `--allow-control`.
+  - name: Songs and sections
+    description: Select songs and jump to sections. Needs `--allow-control`.
+  - name: Loops
+    description: Turn the loops on or off. Needs `--allow-control`.
+  - name: Lengths
+    description: Find the length of songs. Needs `--allow-control`.
+paths:
+  /state:
+    get:
+      operationId: getState
+      tags: [State]
+      summary: Returns the current state of Playback.
+      description: |
+        Returns the current state as one JSON object. The state includes the song, the position, and whether Playback plays.
+      responses:
+        "200":
+          description: The current state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        default:
+          description: Any other result. This page does not document it.
+  /events:
+    get:
+      operationId: listEvents
+      tags: [State]
+      summary: Returns the recent events.
+      description: |
+        Returns the events that the service kept in memory, as a JSON array. Each event has a `seq` number. The `since` parameter returns only the events that have a larger `seq`.
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: A `seq` number. The default is `0`, which returns all kept events.
+          schema:
+            type: integer
+            default: 0
+          example: 120
+      responses:
+        "200":
+          description: The kept events, oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+        default:
+          description: Any other result. This page does not document it.
+  /setlist:
+    get:
+      operationId: getSetlist
+      tags: [State]
+      summary: Returns the setlist.
+      description: |
+        Returns the songs in setlist order. Each song has a number, an ID, a name, a length, and a list of sections. The `name` and the `duration` are `null` if the service does not know them.
+      responses:
+        "200":
+          description: The setlist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Setlist"
+        default:
+          description: Any other result. This page does not document it.
+  /stream:
+    get:
+      operationId: streamEvents
+      tags: [State]
+      summary: Streams the events of Playback.
+      description: |
+        Opens a Server-Sent Events stream and keeps it open. The first message has the event name `state` and the current state as its data. Each later message has one event. The event name is the `type` of the event, and the data is the event as JSON. If the stream is quiet, the service sends the comment `: keepalive` every 15 seconds.
+      responses:
+        "200":
+          description: The service opened the stream.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |
+                event: state
+                data: {"songId": 91000001, "playing": false}
+
+                event: song.started
+                data: {"type": "song.started", "ts": 1767225600.0, "seq": 121}
+
+                : keepalive
+        default:
+          description: Any other result. This page does not document it.
+  /command/play:
+    post:
+      operationId: playTransport
+      tags: [Transport]
+      summary: Starts playback.
+      description: |
+        Sends the play command to Playback. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: false
+        description: The command needs no body.
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/pause:
+    post:
+      operationId: pauseTransport
+      tags: [Transport]
+      summary: Pauses playback.
+      description: |
+        Sends the pause command to Playback. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: false
+        description: The command needs no body.
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/return-to-start:
+    post:
+      operationId: returnToStart
+      tags: [Transport]
+      summary: Returns to the start of the song.
+      description: |
+        Sends the return-to-start command to Playback. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: false
+        description: The command needs no body.
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/seek:
+    post:
+      operationId: seekPosition
+      tags: [Transport]
+      summary: Moves to a time in the song.
+      description: |
+        Moves the playhead to the time in the body. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `seconds`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [seconds]
+              properties:
+                seconds:
+                  type: number
+                  description: The time in the song, in seconds.
+                  example: 90.5
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/pad:
+    post:
+      operationId: setPad
+      tags: [Transport]
+      summary: Turns the pad on or off.
+      description: |
+        Turns the pad of Playback on or off. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `on`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [on]
+              properties:
+                on:
+                  type: boolean
+                  description: The value `true` turns the pad on. The value `false` turns it off.
+                  example: true
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/fade:
+    post:
+      operationId: setFade
+      tags: [Transport]
+      summary: Fades the tracks out or in.
+      description: |
+        Fades the tracks out or back in. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `out`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [out]
+              properties:
+                out:
+                  type: boolean
+                  description: The value `true` fades the tracks out. The value `false` fades them back in.
+                  example: true
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/select-song:
+    post:
+      operationId: selectSong
+      tags: [Songs and sections]
+      summary: Selects a song.
+      description: |
+        Selects the song in the body. If Playback plays, the service returns `409`. If the song is not in the setlist, the service also returns `409`. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `song`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [song]
+              properties:
+                song:
+                  type: integer
+                  description: The number of the song in the setlist, or the real ID of the song.
+                  example: 3
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/next-song:
+    post:
+      operationId: nextSong
+      tags: [Songs and sections]
+      summary: Selects the next song.
+      description: |
+        Selects the next song of the setlist. If Playback plays, the service returns `409`. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: false
+        description: The command needs no body.
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/previous-song:
+    post:
+      operationId: previousSong
+      tags: [Songs and sections]
+      summary: Selects the previous song.
+      description: |
+        Selects the previous song of the setlist. If Playback plays, the service returns `409`. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: false
+        description: The command needs no body.
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/section:
+    post:
+      operationId: jumpToSection
+      tags: [Songs and sections]
+      summary: Jumps to a section.
+      description: |
+        Moves the playhead to the start of the section in the body. A section number counts inside one song. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `section`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [section]
+              properties:
+                section:
+                  type: integer
+                  description: The number of the section in the song, or the real ID of the section.
+                  example: 4
+                song:
+                  type: integer
+                  description: The song for a section number. The default is the song that Playback has selected.
+                  example: 2
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/loop-once:
+    post:
+      operationId: loopOnce
+      tags: [Loops]
+      summary: Repeats the playing section once.
+      description: |
+        Turns the single loop on or off. The loop repeats the playing section once. Playback then turns it off. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `active`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties:
+                active:
+                  type: boolean
+                  description: The value `true` turns the loop on. The value `false` turns it off.
+                  example: true
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/loop-infinite:
+    post:
+      operationId: loopInfinite
+      tags: [Loops]
+      summary: Repeats the playing section until you stop it.
+      description: |
+        Turns the infinite loop on or off. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `active`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties:
+                active:
+                  type: boolean
+                  description: The value `true` turns the loop on. The value `false` turns it off.
+                  example: true
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/loop-section:
+    post:
+      operationId: loopSection
+      tags: [Loops]
+      summary: Loops one section.
+      description: |
+        Turns the loop of one section on or off. The `result` is `null`. If the service runs without `--allow-control`, it returns `403`. If the body has no `section`, the service returns `400`. If the body has no `active`, the service returns `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [section, active]
+              properties:
+                section:
+                  type: integer
+                  description: The number of the section in the song, or the real ID of the section.
+                  example: 3
+                active:
+                  type: boolean
+                  description: The value `true` turns the loop on. The value `false` turns it off.
+                  example: true
+                song:
+                  type: integer
+                  description: The song for a section number. The default is the song that Playback has selected.
+                  example: 1
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/walk-setlist:
+    post:
+      operationId: walkSetlist
+      tags: [Lengths]
+      summary: Reads the order of the setlist.
+      description: |
+        Steps through the setlist to learn the song order. Playback MUST be stopped, or the service returns `409`. The `result` is the list of song IDs in setlist order. The walk takes about 2 seconds for each song. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                measure:
+                  type: string
+                  description: Set `quick` or `precise` to measure the length of each song during the walk. If you leave it out, the walk measures nothing.
+                  example: quick
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/measure-song:
+    post:
+      operationId: measureSong
+      tags: [Lengths]
+      summary: Measures the length of the selected song.
+      description: |
+        Measures the song that Playback has selected. Playback MUST be stopped, or the service returns `409`. The `result` is an object that holds the `songId` and the `duration`. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                precise:
+                  type: boolean
+                  description: The value `true` also plays the last seconds of the song in silence. The default is `false`.
+                  example: false
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+  /command/measure-setlist:
+    post:
+      operationId: measureSetlist
+      tags: [Lengths]
+      summary: Measures the length of every song.
+      description: |
+        Walks the setlist and measures each song. Playback MUST be stopped, or the service returns `409`. The `result` maps each song ID to its measured length. If the service runs without `--allow-control`, it returns `403`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                precise:
+                  type: boolean
+                  description: The value `true` also plays the last seconds of each song in silence. The default is `false`.
+                  example: false
+      responses:
+        "200":
+          description: Playback accepted the command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/BadArguments"
+        "403":
+          $ref: "#/components/responses/ControlOff"
+        "409":
+          $ref: "#/components/responses/Refused"
+        default:
+          description: Any other result. This page does not document it.
+components:
+  responses:
+    BadArguments:
+      description: The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CommandError"
+    ControlOff:
+      description: The service runs without `--allow-control`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CommandError"
+    Refused:
+      description: Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CommandError"
+  schemas:
+    CommandResult:
+      description: The answer to a command that Playback accepted.
+      type: object
+      required: [ok, result]
+      properties:
+        ok:
+          type: boolean
+          description: The value is always `true`.
+          example: true
+        result:
+          description: The value that the command returns. Most commands return `null`.
+          example: null
+    CommandError:
+      description: The answer to a command that failed.
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          type: boolean
+          description: The value is always `false`.
+          example: false
+        error:
+          type: string
+          description: A short text that says why the command failed.
+          example: "control is disabled (start with allow_control=True / --allow-control)"
+    Event:
+      description: One event that the service made from the messages of Playback.
+      type: object
+      required: [type, ts, seq]
+      properties:
+        type:
+          type: string
+          description: The name of the event, such as `song.started`, `song.paused`, or `song.resumed`.
+          example: song.started
+        ts:
+          type: number
+          description: The time of the event, in seconds since 1970.
+          example: 1767225600.0
+        seq:
+          type: integer
+          description: The number of the event. It grows by one for each event.
+          example: 121
+      additionalProperties: true
+    State:
+      description: The current state of Playback.
+      type: object
+      properties:
+        connected:
+          type: boolean
+          description: The value `true` means the service has a connection to Playback.
+          example: true
+        lastError:
+          type: [string, "null"]
+          description: The last connection error, or `null`.
+          example: null
+        songId:
+          type: [integer, "null"]
+          description: The real ID of the song that Playback has selected.
+          example: 91000003
+        songNumber:
+          type: [integer, "null"]
+          description: The place of the song in the setlist, from 1.
+          example: 3
+        songName:
+          type: [string, "null"]
+          description: The name of the song, if a data file gives it.
+          example: null
+        songCount:
+          type: [integer, "null"]
+          description: The number of songs in the setlist, if the service knows it.
+          example: 5
+        position:
+          type: [number, "null"]
+          description: The position in the song, in seconds.
+          example: 12.4
+        playing:
+          type: [boolean, "null"]
+          description: The value `true` means Playback plays.
+          example: false
+        pad:
+          type: [boolean, "null"]
+          description: The state of the pad.
+          example: false
+        duration:
+          type: [number, "null"]
+          description: The length of the song, in seconds, if the service knows it.
+          example: 243.0
+        durationSource:
+          type: [string, "null"]
+          description: The source of the length. The values are `file`, `measured-quick`, and `measured-precise`.
+          example: file
+        remaining:
+          type: [number, "null"]
+          description: The time left in the song, in seconds.
+          example: 230.6
+        sectionId:
+          type: [integer, "null"]
+          description: The real ID of the section that plays.
+          example: null
+        sectionNumber:
+          type: [integer, "null"]
+          description: The place of the section in the song, from 1.
+          example: null
+        fadedOut:
+          type: [boolean, "null"]
+          description: The value `true` means the tracks are out. The value `null` means unknown.
+          example: null
+        setlistVersion:
+          type: [integer, "null"]
+          description: The version number of the setlist.
+          example: null
+        setlist:
+          type: array
+          items:
+            type: integer
+          description: The song IDs in setlist order. The list is empty until the service learns the order.
+          example: [91000001, 91000002, 91000003]
+        setlistState:
+          type: [string, "null"]
+          description: The state of the setlist. The values are `ready`, `downloading`, `unsaved`, and `midi-cues-unsaved`.
+          example: ready
+        infiniteLoop:
+          type: [boolean, "null"]
+          description: The state of the infinite loop. The value `null` means unknown.
+          example: null
+        fastTransport:
+          type: boolean
+          description: The value `true` means the service runs with `--fast`.
+          example: false
+        singleLoop:
+          type: [boolean, "null"]
+          description: The state of the single loop. The value `null` means unknown.
+          example: null
+        midiMuted:
+          type: [boolean, "null"]
+          description: The state of the MUTE MIDI toggle. The value `null` means unknown.
+          example: null
+        setlistId:
+          type: [integer, "null"]
+          description: The ID of the setlist, if the service saw it load.
+          example: null
+        setlistName:
+          type: [string, "null"]
+          description: The name of the setlist, if the service saw it load.
+          example: null
+        muted:
+          type: array
+          items:
+            type: string
+          description: The mixer channels that have the mute on.
+          example: []
+        soloed:
+          type: array
+          items:
+            type: string
+          description: The mixer channels that have the solo on.
+          example: []
+        heartbeatAge:
+          type: [number, "null"]
+          description: The seconds since the last message from Playback.
+          example: 0.4
+    Setlist:
+      description: The songs of the setlist, in order.
+      type: object
+      required: [version, songs]
+      properties:
+        version:
+          type: [integer, "null"]
+          description: The version number of the setlist.
+          example: null
+        songs:
+          type: array
+          description: The songs, in setlist order.
+          items:
+            type: object
+            properties:
+              number:
+                type: integer
+                description: The place of the song in the setlist, from 1.
+                example: 1
+              id:
+                type: integer
+                description: The real ID of the song.
+                example: 91000001
+              name:
+                type: [string, "null"]
+                description: The name of the song, if a data file gives it.
+                example: null
+              duration:
+                type: [number, "null"]
+                description: The length of the song, in seconds.
+                example: 243.0
+              durationSource:
+                type: [string, "null"]
+                description: The source of the length. The values are `file`, `measured-quick`, and `measured-precise`.
+                example: file
+              sections:
+                type: array
+                description: The sections of the song.
+                items:
+                  type: object
+                  properties:
+                    number:
+                      type: integer
+                      description: The place of the section in the song, from 1.
+                      example: 1
+                    id:
+                      type: integer
+                      description: The real ID of the section.
+                      example: 92000001
+                    start:
+                      type: number
+                      description: The start of the section, in seconds.
+                      example: 0.0

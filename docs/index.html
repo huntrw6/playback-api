@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiTracks Playback API</title>
+<style>
+/* API docs template.
+   Colors, fonts, and sizes are copied from openapi.propresenter.com (Swagger UI 3).
+   The page is always dark. Swagger has no dark theme, so only these values differ:
+     --text   Swagger slate #3b4151 is 1.6:1 on dark. Inverted to near-white.
+     --code   Swagger purple #9012fe is 2.9:1 on dark. Same hue, lighter.
+   Fonts are the generic `sans-serif` and `monospace`, exactly as Swagger sets them.
+   Change brand colors only through the custom properties in :root. */
+:root {
+  color-scheme: dark;
+  --bg: #1b1e26;
+  --band: #22262f;
+  --text: #e4e7ee;
+  --muted: #9aa1b2;
+  --line: rgba(228, 231, 238, 0.3);
+  --line-soft: rgba(228, 231, 238, 0.2);
+  --hover: rgba(255, 255, 255, 0.04);
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --code: #b27bff;
+  --pre-bg: #333;
+  --link: #4990e2;
+  --req: #f93e3e;
+  --pill-version: #7d8492;
+  --pill-oas: #89bf04;
+  --pill-license: #4990e2;
+  --get: #61affe;
+  --post: #49cc90;
+  --put: #fca130;
+  --delete: #f93e3e;
+  --patch: #50e3c2;
+  --head: #9012fe;
+  --options: #0d5aa7;
+  --mono: monospace;
+  --sans: sans-serif;
+  --radius: 4px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 12px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+.wrap { max-width: 1460px; margin: 0 auto; padding: 0 20px; }
+a { color: var(--link); transition: all 0.4s; }
+code, pre { font-family: var(--mono); }
+code { background: var(--code-bg); color: var(--code); border-radius: 4px; padding: 5px 7px; font-size: 14px; font-weight: 600; }
+td code, .constraints code, .computed code, .toc code { font-size: 12px; padding: 3px 5px; }
+pre { background: var(--pre-bg); color: #fff; border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 10px; overflow: auto; margin: 8px 0 14px; font-size: 12px; font-weight: 600; white-space: pre-wrap; word-break: break-word; }
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+h1, h2, h3, h4 { color: var(--text); line-height: 1.25; }
+h2 { font-size: 24px; margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 24px; margin: 0; }
+
+/* Operation sub-headings: Swagger "section header" bar */
+h4 { display: block; font-size: 14px; font-weight: 700; margin: 20px -18px 10px; padding: 8px 20px; background: rgba(0, 0, 0, 0.25); box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1); }
+
+/* Header band */
+.hero { background: var(--band); padding: 36px 0 24px; border-bottom: 1px solid var(--line-soft); }
+.hero h1 { font-size: 36px; margin: 0 0 8px; }
+.pill { display: inline-block; position: relative; top: -5px; margin: 0 0 0 5px; padding: 2px 6px; border-radius: 57px; color: #fff; font: 700 10px/1.4 var(--sans); vertical-align: baseline; }
+.pill-version { background: var(--pill-version); }
+.pill-oas { background: var(--pill-oas); }
+.pill-license { background: var(--pill-license); text-decoration: none; }
+.oas-minor { font-weight: 400; }
+.lede { font-size: 16px; margin: 0 0 10px; color: var(--muted); }
+.intro p:first-child { margin-top: 0; }
+.meta { color: var(--muted); margin: 8px 0 0; font-size: 14px; }
+
+/* Contents, filter */
+.toc { margin-top: 24px; }
+.toc h2 { margin-top: 0; font-size: 16px; border: 0; }
+.toc ol, .toc ul { margin: 0; padding-left: 20px; }
+.toc > ol > li > ul { display: flex; flex-wrap: wrap; gap: 2px 28px; font-size: 13px; padding-left: 0; list-style: none; }
+.filter-bar { display: flex; gap: 8px; margin: 22px 0 0; }
+.filter-bar input { flex: 1; padding: 8px 10px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--code-bg); color: var(--text); font: inherit; }
+.filter-bar input::placeholder { color: var(--muted); }
+.filter-bar button { padding: 5px 23px; border: 2px solid #808080; border-radius: var(--radius); background: transparent; color: var(--text); font: 700 14px var(--sans); cursor: pointer; transition: all 0.3s; }
+.filter-bar button:hover { box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.3); }
+
+/* Tag groups */
+.tag { margin: 18px 0; }
+.tag-head h2 { margin: 0; padding: 0; border: 0; }
+.tag-head { display: flex; align-items: center; gap: 4px; padding: 10px 20px 10px 10px; border-bottom: 1px solid var(--line); }
+details.op > summary::-webkit-details-marker, details.model > summary::-webkit-details-marker { display: none; }
+.tag-desc { color: var(--text); font-size: 14px; font-weight: 400; padding: 0 10px; flex: 1; }
+.count { font-size: 12px; color: var(--muted); }
+
+/* Operation rows */
+details.op { --c: var(--get); margin: 0 0 15px; border: 1px solid var(--c); border-radius: var(--radius); background: color-mix(in srgb, var(--c) 10%, transparent); box-shadow: 0 0 3px rgba(0, 0, 0, 0.19); }
+details.m-post { --c: var(--post); } details.m-put { --c: var(--put); } details.m-delete { --c: var(--delete); }
+details.m-patch { --c: var(--patch); } details.m-head { --c: var(--head); } details.m-options { --c: var(--options); }
+details.op > summary { display: flex; align-items: center; gap: 10px; padding: 5px; cursor: pointer; list-style: none; }
+details.op[open] > summary { border-bottom: 1px solid var(--c); }
+.method { background: var(--c); color: #fff; font: 700 14px/1.2 var(--sans); min-width: 80px; padding: 6px 15px; text-align: center; border-radius: 3px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1); }
+.path { font: 600 16px var(--mono); word-break: break-all; }
+.sum { margin-left: auto; font-size: 13px; text-align: right; max-width: 48%; }
+details.deprecated { opacity: 0.6; border-color: #ebebeb; background: hsla(0, 0%, 92%, 0.1); } details.deprecated .path { text-decoration: line-through; }
+.op-body { padding: 0 18px 16px; }
+.op-body .desc { padding: 15px 2px 0; }
+.op-body .desc p { margin: 0 0 8px; }
+.notice { background: color-mix(in srgb, var(--put) 18%, transparent); border-left: 4px solid var(--put); padding: 8px 12px; margin: 12px 0; }
+
+/* Tables (Swagger: 12px bold header, no fill, 10px rows) */
+table { width: 100%; border-collapse: collapse; margin: 0 0 14px; }
+th { text-align: left; font-size: 12px; font-weight: 700; padding: 12px 0; border-bottom: 1px solid rgba(228, 231, 238, 0.2); }
+td { vertical-align: top; padding: 10px 10px 10px 0; }
+table.fields td { border-bottom: 1px solid rgba(228, 231, 238, 0.12); }
+table.fields td:first-child { white-space: nowrap; width: 1%; }
+table.fields td:nth-child(2) { width: 22%; font: 600 12px var(--mono); }
+table.fields.addr td:nth-child(2) { width: auto; font: inherit; }
+td p { margin: 0 0 6px; } td p:last-child { margin-bottom: 0; }
+.pname { width: 24%; }
+.pn { font-weight: 700; font-size: 16px; }
+.req { color: rgba(255, 0, 0, 0.75); font-weight: 700; } .req small { font-size: 10px; font-weight: 400; }
+.ptype { font: 600 12px var(--mono); padding: 5px 0 0; }
+.ploc { font: italic 12px var(--mono); color: #808080; }
+.fmt { font-weight: 400; color: var(--muted); }
+.constraints { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.mt { font-size: 12px; color: var(--muted); margin: 8px 0 2px; }
+td.code { font-size: 14px; width: 80px; }
+td.c2 { color: var(--post); } td.c4, td.c5 { color: var(--req); } td.c3 { color: var(--put); }
+.kw { font-weight: 700; color: var(--code); }
+.kw-dep { color: var(--put); font-weight: 700; }
+.computed { margin: 4px 0 12px; }
+
+/* Schemas */
+details.model { border: 1px solid var(--line-soft); border-radius: var(--radius); margin: 0 0 8px; }
+details.model > summary { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; cursor: pointer; list-style: none; }
+details.model h3 { font-size: 16px; }
+details.model[open] > summary { border-bottom: 1px solid var(--line-soft); }
+details.model .op-body { padding-top: 4px; }
+
+.foot { color: var(--muted); font-size: 12px; padding: 36px 20px; }
+.hidden { display: none !important; }
+@media (max-width: 720px) {
+  .hero h1 { font-size: 28px; }
+  .sum { display: none; }
+  table.fields td:first-child { white-space: normal; }
+}
+@media print { details > * { display: block; } .filter-bar, .toc { display: none; } details.op { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>MultiTracks Playback API <span class="pill pill-version">2.2.0</span><a class="pill pill-license" href="https://spdx.org/licenses/GPL-3.0-or-later.html" title="GNU GPL v3.0 or later">GPL-3.0-or-later</a></h1>
+    <p class="lede">Read song/transport state and control it on device or over the local network.</p>
+    <div class="intro"><p>Unofficial. Not made by or connected to MultiTracks.</p>
+<p>This page describes the small web service that the <code>playback-api serve</code> command starts. It reads the state of MultiTracks Playback and sends commands to it. Playback can change its protocol and break this service.</p>
+<p>The service has no password and no token. Anyone who can reach the port can read the state. Use it only on a network that you trust.</p>
+<p>By default, the service is read only. The commands in the Transport, Songs and sections, Loops, and Lengths groups work only when you start it with <code>--allow-control</code>. Without this option, each of them returns <code>403</code>.</p></div>
+    <p class="meta"></p>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol><li><a href="#connection">Connection</a></li><li><a href="#tag-state">Operation State</a></li><li><a href="#tag-transport">Operation Transport</a></li><li><a href="#tag-songs-and-sections">Operation Songs and sections</a></li><li><a href="#tag-loops">Operation Loops</a></li><li><a href="#tag-lengths">Operation Lengths</a></li><li><a href="#errors">Errors</a></li></ol>
+  </nav>
+  <div class="filter-bar">
+    <input id="filter" type="search" placeholder="Filter operations by path, method, or summary" aria-label="Filter operations">
+    <button type="button" id="expand-all">Expand all</button>
+    <button type="button" id="collapse-all">Collapse all</button>
+  </div>
+  
+  <section id="connection"><h2>Connection</h2>
+<h3>Base URL</h3>
+<p>Add the path of each operation to this address.</p>
+<pre class="example"><code>http://127.0.0.1:8787</code></pre>
+<p>The address is <code>http://{host}:{port}</code>. Change these values to match your setup.</p><table class="fields"><thead><tr><th>Name</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>host</code></td><td><code>127.0.0.1</code></td><td>The address that the service listens on. The <code>--bind</code> option sets it.</td></tr><tr><td><code>port</code></td><td><code>8787</code></td><td>The port that the service listens on. The <code>--http-port</code> option sets it.</td></tr></tbody></table>
+<h3>Authentication</h3>
+<p>This API has no authentication. Send each request without credentials.</p>
+</section>
+  <section id="operations">
+<div class="tag" id="tag-state"><div class="tag-head"><h2>Operation State</h2><span class="tag-desc">Read the state of Playback, its events, and its setlist.</span><span class="count">4</span></div><details class="op m-get" id="op-getstate"><summary><span class="method">GET</span><span class="path">/state</span><span class="sum">Returns the current state of Playback.</span></summary><div class="op-body"><div class="desc"><p>Returns the current state as one JSON object. The state includes the song, the position, and whether Playback plays.</p></div><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>The current state.</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; State</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>connected</code></td><td>boolean</td><td>The value <code>true</code> means the service has a connection to Playback.</td></tr><tr><td><code>lastError</code></td><td>string or null</td><td>The last connection error, or <code>null</code>.</td></tr><tr><td><code>songId</code></td><td>integer or null</td><td>The real ID of the song that Playback has selected.</td></tr><tr><td><code>songNumber</code></td><td>integer or null</td><td>The place of the song in the setlist, from 1.</td></tr><tr><td><code>songName</code></td><td>string or null</td><td>The name of the song, if a data file gives it.</td></tr><tr><td><code>songCount</code></td><td>integer or null</td><td>The number of songs in the setlist, if the service knows it.</td></tr><tr><td><code>position</code></td><td>number or null</td><td>The position in the song, in seconds.</td></tr><tr><td><code>playing</code></td><td>boolean or null</td><td>The value <code>true</code> means Playback plays.</td></tr><tr><td><code>pad</code></td><td>boolean or null</td><td>The state of the pad.</td></tr><tr><td><code>duration</code></td><td>number or null</td><td>The length of the song, in seconds, if the service knows it.</td></tr><tr><td><code>durationSource</code></td><td>string or null</td><td>The source of the length. The values are <code>file</code>, <code>measured-quick</code>, and <code>measured-precise</code>.</td></tr><tr><td><code>remaining</code></td><td>number or null</td><td>The time left in the song, in seconds.</td></tr><tr><td><code>sectionId</code></td><td>integer or null</td><td>The real ID of the section that plays.</td></tr><tr><td><code>sectionNumber</code></td><td>integer or null</td><td>The place of the section in the song, from 1.</td></tr><tr><td><code>fadedOut</code></td><td>boolean or null</td><td>The value <code>true</code> means the tracks are out. The value <code>null</code> means unknown.</td></tr><tr><td><code>setlistVersion</code></td><td>integer or null</td><td>The version number of the setlist.</td></tr><tr><td><code>setlist</code></td><td>array of integer</td><td>The song IDs in setlist order. The list is empty until the service learns the order.</td></tr><tr><td><code>setlistState</code></td><td>string or null</td><td>The state of the setlist. The values are <code>ready</code>, <code>downloading</code>, <code>unsaved</code>, and <code>midi-cues-unsaved</code>.</td></tr><tr><td><code>infiniteLoop</code></td><td>boolean or null</td><td>The state of the infinite loop. The value <code>null</code> means unknown.</td></tr><tr><td><code>fastTransport</code></td><td>boolean</td><td>The value <code>true</code> means the service runs with <code>--fast</code>.</td></tr><tr><td><code>singleLoop</code></td><td>boolean or null</td><td>The state of the single loop. The value <code>null</code> means unknown.</td></tr><tr><td><code>midiMuted</code></td><td>boolean or null</td><td>The state of the MUTE MIDI toggle. The value <code>null</code> means unknown.</td></tr><tr><td><code>setlistId</code></td><td>integer or null</td><td>The ID of the setlist, if the service saw it load.</td></tr><tr><td><code>setlistName</code></td><td>string or null</td><td>The name of the setlist, if the service saw it load.</td></tr><tr><td><code>muted</code></td><td>array of string</td><td>The mixer channels that have the mute on.</td></tr><tr><td><code>soloed</code></td><td>array of string</td><td>The mixer channels that have the solo on.</td></tr><tr><td><code>heartbeatAge</code></td><td>number or null</td><td>The seconds since the last message from Playback.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;connected&quot;: true,
+  &quot;lastError&quot;: null,
+  &quot;songId&quot;: 91000003,
+  &quot;songNumber&quot;: 3,
+  &quot;songName&quot;: null,
+  &quot;songCount&quot;: 5,
+  &quot;position&quot;: 12.4,
+  &quot;playing&quot;: false,
+  &quot;pad&quot;: false,
+  &quot;duration&quot;: 243.0,
+  &quot;durationSource&quot;: &quot;file&quot;,
+  &quot;remaining&quot;: 230.6,
+  &quot;sectionId&quot;: null,
+  &quot;sectionNumber&quot;: null,
+  &quot;fadedOut&quot;: null,
+  &quot;setlistVersion&quot;: null,
+  &quot;setlist&quot;: [
+    91000001,
+    91000002,
+    91000003
+  ],
+  &quot;setlistState&quot;: &quot;ready&quot;,
+  &quot;infiniteLoop&quot;: null,
+  &quot;fastTransport&quot;: false,
+  &quot;singleLoop&quot;: null,
+  &quot;midiMuted&quot;: null,
+  &quot;setlistId&quot;: null,
+  &quot;setlistName&quot;: null,
+  &quot;muted&quot;: [],
+  &quot;soloed&quot;: [],
+  &quot;heartbeatAge&quot;: 0.4
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X GET &#x27;http://127.0.0.1:8787/state&#x27;</code></pre></div></details><details class="op m-get" id="op-listevents"><summary><span class="method">GET</span><span class="path">/events</span><span class="sum">Returns the recent events.</span></summary><div class="op-body"><div class="desc"><p>Returns the events that the service kept in memory, as a JSON array. Each event has a <code>seq</code> number. The <code>since</code> parameter returns only the events that have a larger <code>seq</code>.</p></div><h4>Parameters</h4><table class="params"><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody><tr><td class="pname"><span class="pn">since</span><div class="ptype">integer</div><div class="ploc">(query)</div></td><td><p>A <code>seq</code> number. The default is <code>0</code>, which returns all kept events.</p><p class="constraints">Default: <code>0</code>.</p><p class="constraints">Example: <code>120</code></p></td></tr></tbody></table><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>The kept events, oldest first.</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; array of Event</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td>string</td><td><span class="kw">REQUIRED</span>. The name of the event, such as <code>song.started</code>, <code>song.paused</code>, or <code>song.resumed</code>.</td></tr><tr><td><code>ts</code></td><td>number</td><td><span class="kw">REQUIRED</span>. The time of the event, in seconds since 1970.</td></tr><tr><td><code>seq</code></td><td>integer</td><td><span class="kw">REQUIRED</span>. The number of the event. It grows by one for each event.</td></tr></tbody></table><pre class="example"><code>[
+  {
+    &quot;type&quot;: &quot;song.started&quot;,
+    &quot;ts&quot;: 1767225600.0,
+    &quot;seq&quot;: 121
+  }
+]</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X GET &#x27;http://127.0.0.1:8787/events&#x27;</code></pre></div></details><details class="op m-get" id="op-getsetlist"><summary><span class="method">GET</span><span class="path">/setlist</span><span class="sum">Returns the setlist.</span></summary><div class="op-body"><div class="desc"><p>Returns the songs in setlist order. Each song has a number, an ID, a name, a length, and a list of sections. The <code>name</code> and the <code>duration</code> are <code>null</code> if the service does not know them.</p></div><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>The setlist.</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; Setlist</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>version</code></td><td>integer or null</td><td><span class="kw">REQUIRED</span>. The version number of the setlist.</td></tr><tr><td><code>songs</code></td><td>array of object</td><td><span class="kw">REQUIRED</span>. The songs, in setlist order.</td></tr><tr><td><code>songs[].number</code></td><td>integer</td><td>The place of the song in the setlist, from 1.</td></tr><tr><td><code>songs[].id</code></td><td>integer</td><td>The real ID of the song.</td></tr><tr><td><code>songs[].name</code></td><td>string or null</td><td>The name of the song, if a data file gives it.</td></tr><tr><td><code>songs[].duration</code></td><td>number or null</td><td>The length of the song, in seconds.</td></tr><tr><td><code>songs[].durationSource</code></td><td>string or null</td><td>The source of the length. The values are <code>file</code>, <code>measured-quick</code>, and <code>measured-precise</code>.</td></tr><tr><td><code>songs[].sections</code></td><td>array of object</td><td>The sections of the song.</td></tr><tr><td><code>songs[].sections[].number</code></td><td>integer</td><td>The place of the section in the song, from 1.</td></tr><tr><td><code>songs[].sections[].id</code></td><td>integer</td><td>The real ID of the section.</td></tr><tr><td><code>songs[].sections[].start</code></td><td>number</td><td>The start of the section, in seconds.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;version&quot;: null,
+  &quot;songs&quot;: [
+    {
+      &quot;number&quot;: 1,
+      &quot;id&quot;: 91000001,
+      &quot;name&quot;: null,
+      &quot;duration&quot;: 243.0,
+      &quot;durationSource&quot;: &quot;file&quot;,
+      &quot;sections&quot;: [
+        {
+          &quot;number&quot;: null,
+          &quot;id&quot;: null,
+          &quot;start&quot;: null
+        }
+      ]
+    }
+  ]
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X GET &#x27;http://127.0.0.1:8787/setlist&#x27;</code></pre></div></details><details class="op m-get" id="op-streamevents"><summary><span class="method">GET</span><span class="path">/stream</span><span class="sum">Streams the events of Playback.</span></summary><div class="op-body"><div class="desc"><p>Opens a Server-Sent Events stream and keeps it open. The first message has the event name <code>state</code> and the current state as its data. Each later message has one event. The event name is the <code>type</code> of the event, and the data is the event as JSON. If the stream is quiet, the service sends the comment <code>: keepalive</code> every 15 seconds.</p></div><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>The service opened the stream.</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>text/event-stream</code> &middot; string</p><pre class="example"><code>event: state
+data: {&quot;songId&quot;: 91000001, &quot;playing&quot;: false}
+
+event: song.started
+data: {&quot;type&quot;: &quot;song.started&quot;, &quot;ts&quot;: 1767225600.0, &quot;seq&quot;: 121}
+
+: keepalive
+</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X GET &#x27;http://127.0.0.1:8787/stream&#x27;</code></pre></div></details></div>
+<div class="tag" id="tag-transport"><div class="tag-head"><h2>Operation Transport</h2><span class="tag-desc">Play, pause, seek, and set the pad and the fade. Needs <code>--allow-control</code>.</span><span class="count">6</span></div><details class="op m-post" id="op-playtransport"><summary><span class="method">POST</span><span class="path">/command/play</span><span class="sum">Starts playback.</span></summary><div class="op-body"><div class="desc"><p>Sends the play command to Playback. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body</h4><div class="desc"><p>The command needs no body.</p></div><p class="mt"><code>application/json</code> &middot; object</p><pre class="example"><code>{}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/play&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{}&#x27;</code></pre></div></details><details class="op m-post" id="op-pausetransport"><summary><span class="method">POST</span><span class="path">/command/pause</span><span class="sum">Pauses playback.</span></summary><div class="op-body"><div class="desc"><p>Sends the pause command to Playback. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body</h4><div class="desc"><p>The command needs no body.</p></div><p class="mt"><code>application/json</code> &middot; object</p><pre class="example"><code>{}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/pause&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{}&#x27;</code></pre></div></details><details class="op m-post" id="op-returntostart"><summary><span class="method">POST</span><span class="path">/command/return-to-start</span><span class="sum">Returns to the start of the song.</span></summary><div class="op-body"><div class="desc"><p>Sends the return-to-start command to Playback. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body</h4><div class="desc"><p>The command needs no body.</p></div><p class="mt"><code>application/json</code> &middot; object</p><pre class="example"><code>{}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/return-to-start&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{}&#x27;</code></pre></div></details><details class="op m-post" id="op-seekposition"><summary><span class="method">POST</span><span class="path">/command/seek</span><span class="sum">Moves to a time in the song.</span></summary><div class="op-body"><div class="desc"><p>Moves the playhead to the time in the body. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>seconds</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>seconds</code></td><td>number</td><td><span class="kw">REQUIRED</span>. The time in the song, in seconds.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;seconds&quot;: 90.5
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/seek&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;seconds&quot;: 90.5}&#x27;</code></pre></div></details><details class="op m-post" id="op-setpad"><summary><span class="method">POST</span><span class="path">/command/pad</span><span class="sum">Turns the pad on or off.</span></summary><div class="op-body"><div class="desc"><p>Turns the pad of Playback on or off. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>on</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>on</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value <code>true</code> turns the pad on. The value <code>false</code> turns it off.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;on&quot;: true
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/pad&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;on&quot;: true}&#x27;</code></pre></div></details><details class="op m-post" id="op-setfade"><summary><span class="method">POST</span><span class="path">/command/fade</span><span class="sum">Fades the tracks out or in.</span></summary><div class="op-body"><div class="desc"><p>Fades the tracks out or back in. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>out</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>out</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value <code>true</code> fades the tracks out. The value <code>false</code> fades them back in.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;out&quot;: true
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/fade&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;out&quot;: true}&#x27;</code></pre></div></details></div>
+<div class="tag" id="tag-songs-and-sections"><div class="tag-head"><h2>Operation Songs and sections</h2><span class="tag-desc">Select songs and jump to sections. Needs <code>--allow-control</code>.</span><span class="count">4</span></div><details class="op m-post" id="op-selectsong"><summary><span class="method">POST</span><span class="path">/command/select-song</span><span class="sum">Selects a song.</span></summary><div class="op-body"><div class="desc"><p>Selects the song in the body. If Playback plays, the service returns <code>409</code>. If the song is not in the setlist, the service also returns <code>409</code>. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>song</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>song</code></td><td>integer</td><td><span class="kw">REQUIRED</span>. The number of the song in the setlist, or the real ID of the song.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;song&quot;: 3
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/select-song&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;song&quot;: 3}&#x27;</code></pre></div></details><details class="op m-post" id="op-nextsong"><summary><span class="method">POST</span><span class="path">/command/next-song</span><span class="sum">Selects the next song.</span></summary><div class="op-body"><div class="desc"><p>Selects the next song of the setlist. If Playback plays, the service returns <code>409</code>. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body</h4><div class="desc"><p>The command needs no body.</p></div><p class="mt"><code>application/json</code> &middot; object</p><pre class="example"><code>{}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/next-song&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{}&#x27;</code></pre></div></details><details class="op m-post" id="op-previoussong"><summary><span class="method">POST</span><span class="path">/command/previous-song</span><span class="sum">Selects the previous song.</span></summary><div class="op-body"><div class="desc"><p>Selects the previous song of the setlist. If Playback plays, the service returns <code>409</code>. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body</h4><div class="desc"><p>The command needs no body.</p></div><p class="mt"><code>application/json</code> &middot; object</p><pre class="example"><code>{}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/previous-song&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{}&#x27;</code></pre></div></details><details class="op m-post" id="op-jumptosection"><summary><span class="method">POST</span><span class="path">/command/section</span><span class="sum">Jumps to a section.</span></summary><div class="op-body"><div class="desc"><p>Moves the playhead to the start of the section in the body. A section number counts inside one song. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>section</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>section</code></td><td>integer</td><td><span class="kw">REQUIRED</span>. The number of the section in the song, or the real ID of the section.</td></tr><tr><td><code>song</code></td><td>integer</td><td>The song for a section number. The default is the song that Playback has selected.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;section&quot;: 4,
+  &quot;song&quot;: 2
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/section&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;section&quot;: 4, &quot;song&quot;: 2}&#x27;</code></pre></div></details></div>
+<div class="tag" id="tag-loops"><div class="tag-head"><h2>Operation Loops</h2><span class="tag-desc">Turn the loops on or off. Needs <code>--allow-control</code>.</span><span class="count">3</span></div><details class="op m-post" id="op-looponce"><summary><span class="method">POST</span><span class="path">/command/loop-once</span><span class="sum">Repeats the playing section once.</span></summary><div class="op-body"><div class="desc"><p>Turns the single loop on or off. The loop repeats the playing section once. Playback then turns it off. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>active</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>active</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value <code>true</code> turns the loop on. The value <code>false</code> turns it off.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;active&quot;: true
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/loop-once&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;active&quot;: true}&#x27;</code></pre></div></details><details class="op m-post" id="op-loopinfinite"><summary><span class="method">POST</span><span class="path">/command/loop-infinite</span><span class="sum">Repeats the playing section until you stop it.</span></summary><div class="op-body"><div class="desc"><p>Turns the infinite loop on or off. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>active</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>active</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value <code>true</code> turns the loop on. The value <code>false</code> turns it off.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;active&quot;: true
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/loop-infinite&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;active&quot;: true}&#x27;</code></pre></div></details><details class="op m-post" id="op-loopsection"><summary><span class="method">POST</span><span class="path">/command/loop-section</span><span class="sum">Loops one section.</span></summary><div class="op-body"><div class="desc"><p>Turns the loop of one section on or off. The <code>result</code> is <code>null</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>. If the body has no <code>section</code>, the service returns <code>400</code>. If the body has no <code>active</code>, the service returns <code>400</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>section</code></td><td>integer</td><td><span class="kw">REQUIRED</span>. The number of the section in the song, or the real ID of the section.</td></tr><tr><td><code>active</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value <code>true</code> turns the loop on. The value <code>false</code> turns it off.</td></tr><tr><td><code>song</code></td><td>integer</td><td>The song for a section number. The default is the song that Playback has selected.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;section&quot;: 3,
+  &quot;active&quot;: true,
+  &quot;song&quot;: 1
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/loop-section&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;section&quot;: 3, &quot;active&quot;: true, &quot;song&quot;: 1}&#x27;</code></pre></div></details></div>
+<div class="tag" id="tag-lengths"><div class="tag-head"><h2>Operation Lengths</h2><span class="tag-desc">Find the length of songs. Needs <code>--allow-control</code>.</span><span class="count">3</span></div><details class="op m-post" id="op-walksetlist"><summary><span class="method">POST</span><span class="path">/command/walk-setlist</span><span class="sum">Reads the order of the setlist.</span></summary><div class="op-body"><div class="desc"><p>Steps through the setlist to learn the song order. Playback <span class="kw">MUST</span> be stopped, or the service returns <code>409</code>. The <code>result</code> is the list of song IDs in setlist order. The walk takes about 2 seconds for each song. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>measure</code></td><td>string</td><td>Set <code>quick</code> or <code>precise</code> to measure the length of each song during the walk. If you leave it out, the walk measures nothing.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;measure&quot;: &quot;quick&quot;
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/walk-setlist&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;measure&quot;: &quot;quick&quot;}&#x27;</code></pre></div></details><details class="op m-post" id="op-measuresong"><summary><span class="method">POST</span><span class="path">/command/measure-song</span><span class="sum">Measures the length of the selected song.</span></summary><div class="op-body"><div class="desc"><p>Measures the song that Playback has selected. Playback <span class="kw">MUST</span> be stopped, or the service returns <code>409</code>. The <code>result</code> is an object that holds the <code>songId</code> and the <code>duration</code>. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>precise</code></td><td>boolean</td><td>The value <code>true</code> also plays the last seconds of the song in silence. The default is <code>false</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;precise&quot;: false
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/measure-song&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;precise&quot;: false}&#x27;</code></pre></div></details><details class="op m-post" id="op-measuresetlist"><summary><span class="method">POST</span><span class="path">/command/measure-setlist</span><span class="sum">Measures the length of every song.</span></summary><div class="op-body"><div class="desc"><p>Walks the setlist and measures each song. Playback <span class="kw">MUST</span> be stopped, or the service returns <code>409</code>. The <code>result</code> maps each song ID to its measured length. If the service runs without <code>--allow-control</code>, it returns <code>403</code>.</p></div><h4>Request Body <span class="req">* <small>required</small></span></h4><p class="mt"><code>application/json</code> &middot; object</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>precise</code></td><td>boolean</td><td>The value <code>true</code> also plays the last seconds of each song in silence. The default is <code>false</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;precise&quot;: false
+}</code></pre><h4>Responses</h4><table class="params"><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td class="code c2">200</td><td><p>Playback accepted the command.</p></td></tr><tr><td class="code c4">400</td><td><p>The body is not valid JSON, or it lacks a needed field, or a value has the wrong type.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">403</td><td><p>The service runs without <code>--allow-control</code>.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code c4">409</td><td><p>Playback refused the command. Playback has no connection, or a safety rule blocked it, or the song or the section is unknown.</p><p class="mt"><code>application/json</code> &middot; <a href="#errors">CommandError</a> (see Errors)</p></td></tr><tr><td class="code cd">default</td><td><p>Any other result. This page does not document it.</p></td></tr></tbody></table><h4>Response Body (200)</h4><p class="mt"><code>application/json</code> &middot; CommandResult</p><table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>true</code>.</td></tr><tr><td><code>result</code></td><td>any</td><td><span class="kw">REQUIRED</span>. The value that the command returns. Most commands return <code>null</code>.</td></tr></tbody></table><pre class="example"><code>{
+  &quot;ok&quot;: true,
+  &quot;result&quot;: null
+}</code></pre><h4>Example Request</h4><pre class="example"><code>curl -X POST &#x27;http://127.0.0.1:8787/command/measure-setlist&#x27; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;precise&quot;: false}&#x27;</code></pre></div></details></div>
+</section>
+  <section id="errors"><h2>Errors</h2>
+<p>A request that fails gets a status code of 400 or higher. The response body has these fields.</p>
+<table class="fields"><thead><tr><th>Field Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ok</code></td><td>boolean</td><td><span class="kw">REQUIRED</span>. The value is always <code>false</code>.</td></tr><tr><td><code>error</code></td><td>string</td><td><span class="kw">REQUIRED</span>. A short text that says why the command failed.</td></tr></tbody></table>
+<pre class="example"><code>{
+  &quot;ok&quot;: false,
+  &quot;error&quot;: &quot;control is disabled (start with allow_control=True / --allow-control)&quot;
+}</code></pre>
+</section>
+  
+  
+</main>
+<footer class="wrap foot">Generated from the OpenAPI description. Do not edit this file by hand.</footer>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // Open the target of a deep link, and every group around it.
+  function openHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    for (var n = el; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
+    el.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openHash);
+  openHash();
+
+  $('#expand-all').addEventListener('click', function () { all('details').forEach(function (d) { d.open = true; }); });
+  $('#collapse-all').addEventListener('click', function () { all('details.op, details.model').forEach(function (d) { d.open = false; }); });
+
+  // Filter operations by text. Hide a tag group when it has no visible operation.
+  $('#filter').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    all('details.op').forEach(function (op) {
+      var s = $('summary', op).textContent.toLowerCase();
+      op.classList.toggle('hidden', q !== '' && s.indexOf(q) === -1);
+    });
+    all('.tag').forEach(function (t) {
+      var visible = all('details.op', t).some(function (o) { return !o.classList.contains('hidden'); });
+      t.classList.toggle('hidden', q !== '' && !visible);
+    });
+  });
+})();
+</script>
+</body>
+</html>
