@@ -139,7 +139,6 @@ Returns the current state as one JSON object. The state includes the song, the p
 ```bash
 curl -X GET 'http://127.0.0.1:8787/state'
 ```
-
 </details>
 
 <details>
@@ -185,7 +184,6 @@ Returns the events that the service kept in memory, as a JSON array. Each event 
 ```bash
 curl -X GET 'http://127.0.0.1:8787/events'
 ```
-
 </details>
 
 <details>
@@ -245,7 +243,6 @@ Returns the songs in setlist order. Each song has a number, an ID, a name, a len
 ```bash
 curl -X GET 'http://127.0.0.1:8787/setlist'
 ```
-
 </details>
 
 <details>
@@ -281,7 +278,6 @@ data: {"type": "song.started", "ts": 1767225600.0, "seq": 121}
 ```bash
 curl -X GET 'http://127.0.0.1:8787/stream'
 ```
-
 </details>
 
 ## Operation Transport
@@ -337,7 +333,6 @@ curl -X POST 'http://127.0.0.1:8787/command/play' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
-
 </details>
 
 <details>
@@ -389,7 +384,6 @@ curl -X POST 'http://127.0.0.1:8787/command/pause' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
-
 </details>
 
 <details>
@@ -441,7 +435,6 @@ curl -X POST 'http://127.0.0.1:8787/command/return-to-start' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
-
 </details>
 
 <details>
@@ -496,7 +489,6 @@ curl -X POST 'http://127.0.0.1:8787/command/seek' \
   -H 'Content-Type: application/json' \
   -d '{"seconds": 90.5}'
 ```
-
 </details>
 
 <details>
@@ -551,7 +543,6 @@ curl -X POST 'http://127.0.0.1:8787/command/pad' \
   -H 'Content-Type: application/json' \
   -d '{"on": true}'
 ```
-
 </details>
 
 <details>
@@ -606,7 +597,6 @@ curl -X POST 'http://127.0.0.1:8787/command/fade' \
   -H 'Content-Type: application/json' \
   -d '{"out": true}'
 ```
-
 </details>
 
 ## Operation Songs and sections
@@ -665,7 +655,6 @@ curl -X POST 'http://127.0.0.1:8787/command/select-song' \
   -H 'Content-Type: application/json' \
   -d '{"song": 3}'
 ```
-
 </details>
 
 <details>
@@ -717,7 +706,6 @@ curl -X POST 'http://127.0.0.1:8787/command/next-song' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
-
 </details>
 
 <details>
@@ -769,7 +757,6 @@ curl -X POST 'http://127.0.0.1:8787/command/previous-song' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
-
 </details>
 
 <details>
@@ -826,7 +813,6 @@ curl -X POST 'http://127.0.0.1:8787/command/section' \
   -H 'Content-Type: application/json' \
   -d '{"section": 4, "song": 2}'
 ```
-
 </details>
 
 ## Operation Loops
@@ -885,7 +871,6 @@ curl -X POST 'http://127.0.0.1:8787/command/loop-once' \
   -H 'Content-Type: application/json' \
   -d '{"active": true}'
 ```
-
 </details>
 
 <details>
@@ -940,7 +925,6 @@ curl -X POST 'http://127.0.0.1:8787/command/loop-infinite' \
   -H 'Content-Type: application/json' \
   -d '{"active": true}'
 ```
-
 </details>
 
 <details>
@@ -999,7 +983,6 @@ curl -X POST 'http://127.0.0.1:8787/command/loop-section' \
   -H 'Content-Type: application/json' \
   -d '{"section": 3, "active": true, "song": 1}'
 ```
-
 </details>
 
 ## Operation Lengths
@@ -1058,7 +1041,6 @@ curl -X POST 'http://127.0.0.1:8787/command/walk-setlist' \
   -H 'Content-Type: application/json' \
   -d '{"measure": "quick"}'
 ```
-
 </details>
 
 <details>
@@ -1113,7 +1095,6 @@ curl -X POST 'http://127.0.0.1:8787/command/measure-song' \
   -H 'Content-Type: application/json' \
   -d '{"precise": false}'
 ```
-
 </details>
 
 <details>
@@ -1168,7 +1149,6 @@ curl -X POST 'http://127.0.0.1:8787/command/measure-setlist' \
   -H 'Content-Type: application/json' \
   -d '{"precise": false}'
 ```
-
 </details>
 
 ## Errors

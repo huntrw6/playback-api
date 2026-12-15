@@ -34,6 +34,8 @@
   --put: #fca130;
   --delete: #f93e3e;
   --patch: #50e3c2;
+  --send: #8b5cf6;
+  --receive: #d946ef;
   --head: #9012fe;
   --options: #0d5aa7;
   --mono: monospace;
@@ -91,6 +93,7 @@ details.op > summary::-webkit-details-marker, details.model > summary::-webkit-d
 /* Operation rows */
 details.op { --c: var(--get); margin: 0 0 15px; border: 1px solid var(--c); border-radius: var(--radius); background: color-mix(in srgb, var(--c) 10%, transparent); box-shadow: 0 0 3px rgba(0, 0, 0, 0.19); }
 details.m-post { --c: var(--post); } details.m-put { --c: var(--put); } details.m-delete { --c: var(--delete); }
+details.m-send { --c: var(--send); } details.m-receive { --c: var(--receive); }
 details.m-patch { --c: var(--patch); } details.m-head { --c: var(--head); } details.m-options { --c: var(--options); }
 details.op > summary { display: flex; align-items: center; gap: 10px; padding: 5px; cursor: pointer; list-style: none; }
 details.op[open] > summary { border-bottom: 1px solid var(--c); }
